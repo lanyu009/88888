@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花卉鉴赏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .flower-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .flower-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .flower-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .flower-image {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .flower-info {
+            padding: 1.5rem;
+        }
+
+        .flower-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .flower-scientific {
+            font-style: italic;
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .flower-desc {
+            color: #777;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 2rem auto;
+            max-width: 800px;
+            border-radius: 20px;
+            overflow: hidden;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 300px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .flower-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #4ecdc4;
+        }
+
+        .detail-label {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-value {
+            color: #666;
+        }
+
+        .flower-description {
+            line-height: 1.8;
+            color: #555;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .flower-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .modal-content {
+                margin: 1rem;
+                border-radius: 15px;
+            }
+
+            .modal-body {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>🌸 花卉鉴赏</h1>
+        <p>探索美丽的花卉世界</p>
+    </div>
+
+    <div class="container">
+        <div class="flower-grid" id="flowerGrid">
+            <!-- 花卉卡片将通过JavaScript动态生成 -->
+        </div>
+    </div>
+
+    <div class="modal" id="flowerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <span class="close-btn" onclick="closeModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="modal-image" id="modalImage"></div>
+                <div class="flower-details" id="flowerDetails"></div>
+                <div class="flower-description" id="flowerDescription"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const flowers = [
+            {
+                id: 1,
+                name: "玫瑰",
+                scientificName: "Rosa rugosa",
+                image: "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=400",
+                description: "玫瑰是蔷薇科蔷薇属植物，象征着爱情与美丽。其花瓣柔软，色彩丰富，从纯白到深红不等。玫瑰不仅具有观赏价值，还可用于制作香水、花茶和护肤品。",
+                bloomingSeason: "春季至秋季",
+                careLevel: "中等",
+                sunlight: "全日照",
+                water: "适量",
+                symbolism: "爱情、美丽、热情"
+            },
+            {
+                id: 2,
+                name: "百合",
+                scientificName: "Lilium brownii",
+                image: "https://images.unsplash.com/photo-1560717789-0ac4f49ebcf4?w=400",
+                description: "百合花形优雅，花香浓郁，是纯洁和高雅的象征。常见颜色有白色、粉色、黄色等。百合鳞茎可食用，具有药用价值。",
+                bloomingSeason: "夏季",
+                careLevel: "容易",
+                sunlight: "半阴",
+                water: "保持湿润",
+                symbolism: "纯洁、高雅、百年好合"
+            },
+            {
+                id: 3,
+                name: "向日葵",
+                scientificName: "Helianthus annuus",
+                image: "https://images.unsplash.com/photo-1597848212624-e6d4bd41d63c?w=400",
+                description: "向日葵因其花朵随太阳转动而得名，象征着阳光和忠诚。花朵巨大，颜色鲜黄，种子可食用或榨油。",
+                bloomingSeason: "夏季至秋季",
+                careLevel: "容易",
+                sunlight: "全日照",
+                water: "耐旱",
+                symbolism: "阳光、忠诚、积极向上"
+            },
+            {
+                id: 4,
+                name: "郁金香",
+                scientificName: "Tulipa gesneriana",
+                image: "https://images.unsplash.com/photo-1520769669658-f07657f5a307?w=400",
+                description: "郁金香花朵杯状，色彩丰富，是荷兰的国花。春季开花，适合盆栽或花坛种植。",
+                bloomingSeason: "春季",
+                careLevel: "中等",
+                sunlight: "全日照",
+                water: "适量",
+                symbolism: "完美、永恒、富贵"
+            },
+            {
+                id: 5,
+                name: "牡丹",
+                scientificName: "Paeonia suffruticosa",
+                image: "https://images.unsplash.com/photo-1579033462043-0f11a7862f7d?w=400",
+                description: "牡丹被誉为'花中之王'，花朵硕大，色彩艳丽，是中国传统名花。象征着富贵和繁荣。",
+                bloomingSeason: "春季",
+                careLevel: "中等",
+                sunlight: "全日照",
+                water: "适量",
+                symbolism: "富贵、繁荣、国色天香"
+            },
+            {
+                id: 6,
+                name: "菊花",
+                scientificName: "Chrysanthemum morifolium",
+                image: "https://images.unsplash.com/photo-1600267185397-b9d2443426a5?w=400",
+                description: "菊花品种繁多，花形各异，是秋季的代表花卉。具有很高的观赏和药用价值。",
+                bloomingSeason: "秋季",
+                careLevel: "容易",
+                sunlight: "全日照",
+                water: "耐旱",
+                symbolism: "高洁、长寿、隐逸"
+            }
+        ];
+
+        // 渲染花卉网格
+        function renderFlowerGrid() {
+            const grid = document.getElementById('flowerGrid');
+            grid.innerHTML = flowers.map(flower => `
+                <div class="flower-card" onclick="openModal(${flower.id})">
+                    <div class="flower-image" style="background-image: url('${flower.image}')"></div>
+                    <div class="flower-info">
+                        <div class="flower-name">${flower.name}</div>
+                        <div class="flower-scientific">${flower.scientificName}</div>
+                        <div class="flower-desc">${flower.description}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 打开模态框
+        function openModal(flowerId) {
+            const flower = flowers.find(f => f.id === flowerId);
+            if (!flower) return;
+
+            document.getElementById('modalTitle').textContent = flower.name;
+            document.getElementById('modalImage').style.backgroundImage = `url('${flower.image}')`;
+            document.getElementById('flowerDescription').textContent = flower.description;
+
+            // 渲染详细信息
+            const detailsHtml = `
+                <div class="detail-item">
+                    <div class="detail-label">🌼 学名</div>
+                    <div class="detail-value">${flower.scientificName}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">🌸 花期</div>
+                    <div class="detail-value">${flower.bloomingSeason}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">💧 养护难度</div>
+                    <div class="detail-value">${flower.careLevel}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">☀️ 光照需求</div>
+                    <div class="detail-value">${flower.sunlight}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">💦 水分需求</div>
+                    <div class="detail-value">${flower.water}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">💝 花语</div>
+                    <div class="detail-value">${flower.symbolism}</div>
+                </div>
+            `;
+            document.getElementById('flowerDetails').innerHTML = detailsHtml;
+
+            document.getElementById('flowerModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('flowerModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function (event) {
+            const modal = document.getElementById('flowerModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', renderFlowerGrid);
+    </script>
+</body>
+
+</html>
